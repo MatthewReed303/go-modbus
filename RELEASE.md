@@ -18,6 +18,15 @@ Minor release: `Server.Wait` says when, and why, a server no longer serves, so t
 ### Tests
 
 - `server_wait_test.go`: `Wait` before `Start`, while serving, after the line failed, after `Stop` and across a second `Start`, on `rtu`, `ascii` and `tcp`.
+Minor release: a client on a serial line can send broadcasts. Off by default: nothing changes on the wire unless `Config.BroadcastDelay` is set.
+
+### Added
+
+- `Config.BroadcastDelay` (and `TransportConfig.BroadcastDelay`): on `rtu` and `ascii`, a write to unit id 0 is a broadcast (MODBUS over Serial Line V1.02, 2.1 and 2.2). It is sent once, no answer is awaited, and the line stays quiet for the delay (the turnaround delay of 2.4.1). Without it such a write waits for an answer that no slave sends and fails with `ErrRequestTimedOut`, as before.
+
+### Tests
+
+- `client_broadcast_test.go`: every write function as a broadcast on `rtu` and `ascii` against this library's server, the read that follows, a context that ends within the delay, a read of unit 0, and the configurations refused.
 
 ---
 
